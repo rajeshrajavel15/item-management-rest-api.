@@ -105,3 +105,22 @@ def test_rejects_blank_name():
     )
 
     assert response.status_code == 422
+
+def test_item_search_and_price_filters():
+    client.post(
+        "/items",
+        json={"name": "Notebook", "price": 6.0},
+    )
+    client.post(
+        "/items",
+        json={"name": "Pen", "price": 2.5},
+    )
+
+    response = client.get(
+        "/items?search=note&min_price=5&max_price=10"
+    )
+
+    assert response.status_code == 200
+    assert response.json() == [
+        {"id": 1, "name": "Notebook", "price": 6.0}
+    ]

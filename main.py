@@ -1,4 +1,4 @@
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
@@ -48,10 +48,27 @@ def about():
 
 
 @app.get("/items")
-def list_items(limit: int = 10, db: Session = Depends(get_db)):
-    saved_items = db.query(models.ItemDB).limit(limit).all()
-    return [item_to_dict(item) for item in saved_items]
+def list_items(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=10, gt=0, le=100),
+    search: str | None = Query(default=None, min_length=1),
+    min_price: float | None = Query(default=None, ge=0),
+    max_price: float | None = Query(default=None, ge=0),
+    db: Session = Depends(get_db),
+):
+    query = db.query(models.ItemDB)
 
+    if search:
+        query = query.filter(models.ItemDB.name.ilike(f"%{search}%"))
+
+    if min_price is not None:
+        query = query.filter(models.ItemDB.price >= min_price)
+
+    if max_price is not None:
+        query = query.filter(models.ItemDB.price <= max_price)
+
+    saved_items = query.offset(skip).limit(limit).all()
+    return [item_to_dict(item) for item in saved_items]
 
 @app.get("/items/{item_id}")
 def get_item(item_id: int, db: Session = Depends(get_db)):
