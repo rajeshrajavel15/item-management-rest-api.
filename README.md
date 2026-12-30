@@ -27,3 +27,7 @@ Create and activate a virtual environment, then install the packages:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install fastapi uvicorn sqlalchemy pytest httpx
+
+## Live demo
+
+Interactive API docs: https://item-management-rest-api-lezq.onrender.com/docs
